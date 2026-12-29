@@ -961,23 +961,13 @@ struct RemoteDesktopView: View {
         if model.picture != nil && watchTask != nil { reminderButton }
         if model.picture != nil && model.target != nil { attachmentButton; fullscreenButton; if !tablet {speakerButton}; skyButton }
     }
-    @available(iOS 27.1, *)
     private func portraitToolbarSlot(_ geo: GeometryProxy, topInset: CGFloat) -> CGRect {
         // Leave room for the clock and connectivity indicators even when the
         // system reports only the camera as an occlusion.
+        // Xcode 26 SDK has no reservedRegions; keep the fallback slot.
         let margin = min(100, geo.size.width * 0.22)
         // The Duo status indicators sit above the bottom edge of the safe area.
-        let band = CGRect(x:margin,y:max(0,topInset-56),width:max(1,geo.size.width-2*margin),height:44)
-        var start = band.minX
-        var largest = CGRect.zero
-        for region in geo.reservedRegions(kind:.occlusion).map(\.frame).sorted(by:{ $0.minX < $1.minX }) where region.intersects(band) {
-            let width = max(0,region.minX-start-4)
-            if width > largest.width { largest=CGRect(x:start,y:band.minY,width:width,height:44) }
-            start=max(start,region.maxX+4)
-        }
-        let remaining = max(0,band.maxX-start)
-        if remaining > largest.width { return CGRect(x:start,y:band.minY,width:remaining,height:44) }
-        return largest
+        return CGRect(x:margin,y:max(0,topInset-56),width:max(1,geo.size.width-2*margin),height:44)
     }
 
     @ToolbarContentBuilder
@@ -3394,13 +3384,8 @@ private struct RemoteHingeObserver: ViewModifier {
     @Binding var full: Bool
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, *) {
-            content.onHingeChange { _, next in
-                closed = next.hinge?.status == .closed
-                partial = next.hinge?.status == .partiallyOpen
-                full = next.hinge?.status == .fullyOpen
-            }
-        } else { content }
+        // Xcode 26 SDK has no onHingeChange; hinge state stays at its defaults.
+        content
     }
 }
 
