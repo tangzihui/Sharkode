@@ -1723,7 +1723,7 @@ struct RemoteDesktopView: View {
         }
     }
     @ViewBuilder private func workspace(safeBottom: CGFloat, seated: Bool, wide: Bool, landscape: Bool) -> some View {
-        let surface = benefitDialogs(watchDecorated(WorkspaceLayer { AnyView(workspaceContents(safeBottom:safeBottom, seated:seated, wide:wide, landscape:landscape)) }))
+        let surfaceBase = benefitDialogs(watchDecorated(WorkspaceLayer { AnyView(workspaceContents(safeBottom:safeBottom, seated:seated, wide:wide, landscape:landscape)) }))
         .overlay {
             if let target = model.target {
                 ConnectionProgressCard(progress:model.progress, policy:model.account?.privateRoute ?? "off",
@@ -1792,6 +1792,7 @@ struct RemoteDesktopView: View {
                  .transition(.move(edge:.top).combined(with:.scale(scale:0.84)).combined(with:.opacity))
             }
         }
+        let surface = AnyView(surfaceBase)
         .onChange(of:scene) { _,state in if state != .active {speaker.stop();if state == .background {cancelVoicePicker();if sky.pilot || sky.handsFree {sky.exitMode()}}} }
         .onChange(of:fullscreen) { _,active in if !active {speaker.stop()} }
         .task(id:voicePreviewRevision) {
@@ -1840,13 +1841,14 @@ struct RemoteDesktopView: View {
         .onChange(of:model.target != nil && model.snapshot?.inputEnabled == false) { _,readOnly in
             if readOnly { announce("当前只能观看。请在电脑上允许 Sharkode 控制输入。",kind:.notice) }
         }
+        let surfaceTimed = AnyView(surface)
         .task(id:feedbackID) {
             guard feedback != nil, feedbackKind != .obstruction else {return}
             if feedbackKind == .pilot && (feedback?.count ?? 0) > 45 { return }
             try? await Task.sleep(for:.seconds(feedbackKind == .pilot ? 8 : feedbackKind == .notice ? 6 : 2.6)); guard !Task.isCancelled else {return}
             withAnimation(reduce ? nil : .easeOut(duration:0.2)) { feedback=nil }
         }
-        surface.overlay(alignment:.top) {
+        let chained = AnyView(surfaceTimed.overlay(alignment:.top) {
             let left = max(voice.remaining,sky.remaining)
             if left > 0 {
                 Text("录音即将结束 · 还剩 \(left) 秒")
@@ -1886,7 +1888,8 @@ struct RemoteDesktopView: View {
         .sheet(isPresented:$attachmentSheet) { AttachmentPanel(files:attachments, model:model).stationHalfSheet() }
         .sheet(isPresented: $historySheet) { HistorySheet(model:model).stationHalfSheet() }
         .sheet(isPresented: $settingsSheet) { PhoneSettings(model:model).stationTallSheet().preferredColorScheme(coreScheme) }
-        .onChange(of:model.pairing?.device) { _,_ in companion=nil }
+        .onChange(of:model.pairing?.device) { _,_ in companion=nil })
+        AnyView(chained)
         .overlay(alignment:.leading) {
             if tablet && wide && windowSheet {
                 GeometryReader { bounds in
