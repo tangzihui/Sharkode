@@ -1,0 +1,59 @@
+name: Build Sharkode iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.2"
+          cache: false
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build SharkPeer.xcframework
+        run: bash Tools/build-peer.sh
+
+      - name: Generate Xcode project
+        run: python3 Tools/apple-project.py
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project PulseLink.xcodeproj -scheme PulseLink \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package unsigned IPA (full and no widgets)
+        run: |
+          APP=$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "app: $APP"
+          test -d "$APP"
+          mkdir -p out/full/Payload out/nowidgets/Payload
+          cp -R "$APP" out/full/Payload/
+          (cd out/full && zip -qry ../Sharkode-unsigned-full.ipa Payload)
+          cp -R "$APP" out/nowidgets/Payload/
+          rm -rf out/nowidgets/Payload/*.app/PlugIns
+          (cd out/nowidgets && zip -qry ../Sharkode-unsigned-nowidgets.ipa Payload)
+          ls -lh out/*.ipa
+
+      - name: Upload IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sharkode-iOS-Unsigned-IPA
+          path: out/*.ipa
+          retention-days: 30

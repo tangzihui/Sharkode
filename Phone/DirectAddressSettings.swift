@@ -248,7 +248,7 @@ struct PrivateRelaySettings: View {
                     if s.nodes.count < limit {
                         Section {
                             Button {
-                                UIPasteboard.general.string="curl -fsSL https://gateway.example.invalid/relay.sh | sh"
+                                UIPasteboard.general.string="curl -fsSL https://"+SharkodeService.activeHost+":"+String(SharkodeService.activePort)+"/relay.sh | sh"
                                 note="已复制。请以管理员身份在服务器终端粘贴并回车。"
                             } label:{Label("复制服务器安装命令",systemImage:"doc.on.doc")}
                             Text("用 root 在公网 Linux 服务器运行。安装程序会按需安装 Docker。请在云防火墙放行 TCP 和 UDP 3478、UDP 49160–49260。").font(.footnote).foregroundStyle(.secondary)

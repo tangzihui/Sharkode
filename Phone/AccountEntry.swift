@@ -61,7 +61,7 @@ struct LoginOptions:View {
         lookup=Task { @MainActor in
             defer { lookup=nil }
             do {
-                let account=CloudAccount(host:CloudAccount.service,port:443,username:"",token:"")
+                let account=CloudAccount(host:CloudAccount.service,port:SharkodeService.activePort,username:"",token:"")
                 _ = try await account.post("email/availability", data: JSONEncoder().encode(["method": "password"]), timeout:5)
                 try Task.checkCancellation()
                 email()
@@ -233,13 +233,13 @@ struct EmailCredentials: View {
         if !finish && target == sentTo && cooldown > .now {return}
         sendingCode = !finish
         busy=true;note=""
-        let account=CloudAccount(host:CloudAccount.service,port:443,username:"",token:"")
+        let account=CloudAccount(host:CloudAccount.service,port:SharkodeService.activePort,username:"",token:"")
         job=Task {
             defer{busy=false}
             do {
                 var user: CloudAccount
                 if mode == .login {
-                    user = try await CloudAccount.authenticate(server: account.host, username: target, password: password)
+                    user = try await CloudAccount.authenticate(server: "\(account.serviceHost):\(account.port)", username: target, password: password)
                     user.loginMethod = "email"
                 } else {
                     var payload=["email":target,"purpose":mode.rawValue,"language":locale.identifier]

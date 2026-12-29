@@ -47,7 +47,7 @@ func (e accountStatusError) Error() string {
 
 var accountHTTP = &http.Client{Timeout: 18 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
-const productionServer = "https://gateway.example.invalid"
+const productionServer = "https://shark.tang.ac.cn:16666"
 
 func (p profile) endpoint() string {
 	switch p.Server {

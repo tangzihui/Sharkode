@@ -377,7 +377,11 @@ func (s *peerSession) signal(ctx context.Context, h *host, server string, req ma
 	if e != nil {
 		return reject("服务地址无效。")
 	}
-	stun := "stun:" + u.Hostname() + ":443"
+	port := u.Port()
+	if port == "" {
+		port = "443"
+	}
+	stun := "stun:" + u.Hostname() + ":" + port
 	var p *peer.Link
 	if node := peer.RelayNodeID(args.SDP); node != "" {
 		if len(accounts) == 0 {

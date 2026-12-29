@@ -683,7 +683,11 @@ func run() error {
 	if err := g.startAdmin(); err != nil {
 		return err
 	}
-	server := http.Server{Addr: "127.0.0.1:48700", Handler: g.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 40 * time.Second, MaxHeaderBytes: 16384}
+	listen := os.Getenv("SHARKODE_LISTEN")
+	if listen == "" {
+		listen = "127.0.0.1:48700"
+	}
+	server := http.Server{Addr: listen, Handler: g.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 40 * time.Second, MaxHeaderBytes: 16384}
 	return server.ListenAndServe()
 }
 func main() {

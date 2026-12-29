@@ -220,7 +220,7 @@ private struct OpeningPicture {
     }
     func answer(_ id:UUID,_ offer:String,server:String,account:CloudAccount,device:UUID,handle:@escaping @MainActor(Request) async -> Reply) async throws -> String {
         let node=PeerRelayNodeID(offer)
-        let stun="stun:"+server+":443"
+        let stun="stun:"+server+":"+String(SharkodeService.activePort)
         let candidate:PeerLink?
         if node.isEmpty {
             candidate=PeerNewAnswerLink(stun,offer,nil)
@@ -461,7 +461,7 @@ private struct OpeningPicture {
     private let preference = ConnectionPreference.selected
 
     init(device:UUID,server:String,interface:String,video:Bool,thorough:Bool=false,ticket:String?=nil) throws {
-        let stun="stun:"+server+":443"
+        let stun="stun:"+server+":"+String(SharkodeService.activePort)
         var scope=interface
         #if os(iOS)
         let hint = TailnetSession.shared.hint(device)

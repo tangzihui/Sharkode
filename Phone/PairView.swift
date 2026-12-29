@@ -990,7 +990,7 @@ struct FriendPage: View {
                 Image(systemName:"sparkle").font(.title2)
             }
             Text(item.Code).font(.system(size:40,weight:.medium,design:.monospaced)).tracking(4).minimumScaleFactor(0.55).lineLimit(1)
-            HStack {Text("好友邀请码");Spacer();Text("gateway.example.invalid")}.font(.caption).opacity(0.85)
+            HStack {Text("好友邀请码");Spacer();Text(SharkodeService.activeHost+":"+String(SharkodeService.activePort))}.font(.caption).opacity(0.85)
             if interactive {
                 Divider().overlay(.white.opacity(0.24))
                 HStack(spacing:0) {
@@ -1040,7 +1040,7 @@ struct FriendPage: View {
         #if DEBUG && FRIEND_PREVIEW
         return "Sharkode 好友邀请 · 示例码 "+code
         #else
-        return "一起用 Sharkode 远程操作电脑。邀请码 "+code+"  https://gateway.example.invalid/invite/#"+code
+        return "一起用 Sharkode 远程操作电脑。邀请码 "+code+"  https://"+SharkodeService.activeHost+":"+String(SharkodeService.activePort)+"/invite/#"+code
         #endif
     }
     private func metric(_ title:String,_ value:Int,_ unit:String)->some View {

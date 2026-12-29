@@ -278,7 +278,8 @@ struct LinkError: LocalizedError {
 }
 
 enum SharkodeService {
-    static let activeHost = "gateway.example.invalid"
+    static let activeHost = "shark.tang.ac.cn"
+    static let activePort: UInt16 = 16666
     static let previousHost = "legacy.example.invalid"
     // The first production endpoint is also the original local keychain namespace.
     static let originalHost = "192.0.2.45"

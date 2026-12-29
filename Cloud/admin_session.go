@@ -30,7 +30,7 @@ func (g *gateway) adminSession(auth adminCredential) http.Handler {
 	var mu sync.Mutex
 	const cookieName = "sharkode_console"
 	cookie := func(value string, age int) *http.Cookie {
-		return &http.Cookie{Name: cookieName, Value: value, Path: "/manage/", MaxAge: age,
+		return &http.Cookie{Name: cookieName, Value: value, Path: "/", MaxAge: age,
 			Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode}
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
